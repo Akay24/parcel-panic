@@ -7,7 +7,7 @@ const rootDir = process.cwd();
 const distDir = path.join(rootDir, 'dist');
 const outDir = path.join(rootDir, 'publishing', 'gamemonetize');
 const stageDir = path.join(outDir, '.stage');
-const zipPath = path.join(outDir, 'parcel-panic-gamemonetize-v1.0.0.zip');
+const zipPath = path.join(outDir, 'parcelpanic.zip');
 
 fs.mkdirSync(outDir, { recursive: true });
 fs.rmSync(stageDir, { recursive: true, force: true });
@@ -31,14 +31,19 @@ const gmSnippet = `<script type="text/javascript">
       })(document, "script", "gamemonetize-sdk");
     </script>`;
 
-// Replace GamePix config + script tag with GameMonetize SDK snippet
-const replaced = html.replace(
-  /<script>\s*window\.GamePixConfig[\s\S]*?gamepix\.sdk\.js[^>]*><\/script>/,
-  gmSnippet
+// Remove GamePix script block and place official GameMonetize SDK snippet in <head>
+const stripped = html.replace(
+  /<script>\s*window\.GamePixConfig[\s\S]*?gamepix\.sdk\.js[^>]*><\/script>\s*/,
+  ''
 );
 
-if (replaced === html) {
+if (stripped === html) {
   throw new Error('Could not locate GamePix script block in dist/index.html');
+}
+
+const replaced = stripped.replace('</head>', `${gmSnippet}\n  </head>`);
+if (replaced === stripped) {
+  throw new Error('Could not locate </head> in dist/index.html');
 }
 
 fs.writeFileSync(indexPath, replaced, 'utf8');
