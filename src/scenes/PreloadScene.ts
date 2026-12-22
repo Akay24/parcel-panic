@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { SCENES } from '../config/constants';
+import { platformAdapter } from '../platform';
 
 export class PreloadScene extends Phaser.Scene {
   constructor() {
@@ -7,6 +8,8 @@ export class PreloadScene extends Phaser.Scene {
   }
 
   public create(): void {
+    platformAdapter.reportLoading(40);
+
     // Generate lightweight shared particle texture once
     if (!this.textures.exists('spark')) {
       const g = this.make.graphics({ x: 0, y: 0 });
@@ -16,12 +19,16 @@ export class PreloadScene extends Phaser.Scene {
       g.destroy();
     }
 
+    platformAdapter.reportLoading(100);
+
     const loader = document.getElementById('boot-loader');
     if (loader) {
       loader.classList.add('hidden');
       window.setTimeout(() => loader.remove(), 300);
     }
 
-    this.scene.start(SCENES.MENU);
+    void platformAdapter.reportLoaded().finally(() => {
+      this.scene.start(SCENES.MENU);
+    });
   }
 }

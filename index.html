@@ -101,6 +101,10 @@
       </div>
     </div>
     <div id="game-container"></div>
+    <script>
+      window.GamePixConfig = { lifecycle: 'manual' };
+    </script>
+    <script src="https://integration.gamepix.com/sdk/v3/gamepix.sdk.js" onerror="window.__GAMEPIX_LOAD_ERROR__ = true;"></script>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

@@ -16,6 +16,7 @@ import { Conveyor } from '../entities/Conveyor';
 import { PackageEntity } from '../entities/Package';
 import { SortingBin } from '../entities/SortingBin';
 import { InputManager } from '../input/InputManager';
+import { platformAdapter } from '../platform';
 import { saveManager } from '../storage/SaveManager';
 import { ComboSystem } from '../systems/ComboSystem';
 import { DifficultySystem } from '../systems/DifficultySystem';
@@ -54,6 +55,7 @@ export class GameScene extends Phaser.Scene {
   private resizeHandler!: (size: Phaser.Structs.Size) => void;
   private bannerTween: Phaser.Tweens.Tween | null = null;
   private pausedByUser = false;
+  private pausedBySystem = false;
 
   constructor() {
     super(SCENES.GAME);
@@ -164,6 +166,9 @@ export class GameScene extends Phaser.Scene {
     // Audio start (respects autoplay unlock)
     audioManager.unlock();
     audioManager.startMusic();
+    platformAdapter.reportGameStart();
+    platformAdapter.reportScore(0);
+    platformAdapter.reportLevel(1);
 
     // Spawn first parcel immediately so play starts briskly
     this.spawnPackage(true);
@@ -239,6 +244,24 @@ export class GameScene extends Phaser.Scene {
     audioManager.startMusic();
     this.scene.resume();
     this.publishDebugState();
+  }
+
+  public isSystemPaused(): boolean {
+    return this.pausedBySystem;
+  }
+
+  public pauseBySystem(): void {
+    if (this.gameState !== 'PLAYING' || this.pausedBySystem) return;
+    this.pausedBySystem = true;
+    this.scene.pause();
+  }
+
+  public resumeBySystem(): void {
+    if (!this.pausedBySystem) return;
+    this.pausedBySystem = false;
+    if (!this.pausedByUser && this.gameState === 'PLAYING') {
+      this.scene.resume();
+    }
   }
 
   public syncMuteUI(): void {
@@ -324,7 +347,11 @@ export class GameScene extends Phaser.Scene {
         audioManager.playPhaseUp();
         this.showBanner(`PHASE ${config.phase} · ${config.name}`, '#fcd34d');
         this.refreshBinLocks();
+        platformAdapter.reportLevel(config.phase);
+        platformAdapter.reportHappyMoment('phase_up');
       }
+
+      platformAdapter.reportScore(scoreRes.totalScore);
 
       if (combo.leveledUp) {
         audioManager.playComboMilestone();
@@ -412,6 +439,10 @@ export class GameScene extends Phaser.Scene {
     const highestCombo = this.comboSystem.getHighestMultiplier();
     const sortedCount = this.progressionSystem.getSortedCount();
     const isNewBest = saveManager.recordRun(finalScore, highestCombo, sortedCount);
+    platformAdapter.reportScore(finalScore);
+    if (isNewBest && finalScore > 0) {
+      platformAdapter.reportHappyMoment('high_score');
+    }
 
     const stats: GameOverStats = {
       score: finalScore,
@@ -526,6 +557,8 @@ export class GameScene extends Phaser.Scene {
       ruleShiftActive: this.ruleShiftRemainingMs > 0,
       slotOrder: [...this.slotOrder],
       binKeyMap,
+      platform: platformAdapter.name,
+      platformAvailable: platformAdapter.isAvailable,
     };
 
     if (import.meta.env.DEV) {

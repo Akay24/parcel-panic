@@ -14,6 +14,7 @@ export class AudioManager {
   private musicStep = 0;
   private musicPlaying = false;
   private muted: boolean;
+  private systemPaused = false;
   private musicMuted: boolean;
   private volume: number;
 
@@ -50,9 +51,25 @@ export class AudioManager {
   private applyGains(): void {
     if (!this.masterGain || !this.sfxGain || !this.musicGain || !this.ctx) return;
     const now = this.ctx.currentTime;
-    this.masterGain.gain.setTargetAtTime(this.muted ? 0 : this.volume, now, 0.02);
+    const effectivelyMuted = this.muted || this.systemPaused;
+    this.masterGain.gain.setTargetAtTime(effectivelyMuted ? 0 : this.volume, now, 0.02);
     this.sfxGain.gain.setTargetAtTime(0.85, now, 0.02);
     this.musicGain.gain.setTargetAtTime(this.musicMuted ? 0 : 0.22, now, 0.04);
+  }
+
+  /**
+   * Temporary platform/ad/tab mute that does NOT overwrite the user's saved mute preference.
+   */
+  public setSystemPaused(paused: boolean): void {
+    this.systemPaused = paused;
+    this.applyGains();
+    if (this.ctx) {
+      if (paused && this.ctx.state === 'running') {
+        void this.ctx.suspend().catch(() => {});
+      } else if (!paused && this.ctx.state === 'suspended' && !this.muted) {
+        void this.ctx.resume().catch(() => {});
+      }
+    }
   }
 
   public isMuted(): boolean {
