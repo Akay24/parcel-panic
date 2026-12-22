@@ -22,6 +22,8 @@ declare global {
     SDK_OPTIONS?: GameMonetizeOptions;
     sdk?: GameMonetizeSDK;
     __GM_EVENT_BRIDGE__?: (event: GameMonetizeEvent) => void;
+    __GM_EVENT_QUEUE__?: GameMonetizeEvent[];
+    __GM_LOAD_ERROR__?: boolean;
   }
 }
 
@@ -33,37 +35,65 @@ declare global {
 export class GameMonetizeAdapter implements PlatformAdapter {
   public readonly name = 'gamemonetize';
   private initialized = false;
+  private ready = false;
+  private adActive = false;
   private adResolver: ((result: AdResult) => void) | null = null;
   private adTimeout: number | null = null;
+  private handlers: PlatformPauseHandlers | null = null;
 
   public get isAvailable(): boolean {
     return typeof window !== 'undefined' && Boolean(window.SDK_OPTIONS?.gameId);
   }
 
+  public get isSdkReady(): boolean {
+    return this.ready;
+  }
+
   public init(handlers: PlatformPauseHandlers): void {
     if (this.initialized) return;
     this.initialized = true;
+    this.handlers = handlers;
 
-    window.__GM_EVENT_BRIDGE__ = (event: GameMonetizeEvent) => {
+    const handleEvent = (event: GameMonetizeEvent) => {
       switch (event?.name) {
+        case 'SDK_READY':
+          this.ready = true;
+          break;
         case 'SDK_GAME_PAUSE':
-          handlers.onPause();
+          // An ad is now actively playing: cancel the no-fill fallback timer
+          // so the scene transition waits until SDK_GAME_START fires.
+          this.adActive = true;
+          this.clearAdTimeout();
+          this.handlers?.onPause();
           break;
         case 'SDK_GAME_START':
-          handlers.onResume();
+          this.adActive = false;
+          this.handlers?.onResume();
           this.resolvePendingAd(true);
-          break;
-        case 'SDK_READY':
           break;
       }
     };
+
+    window.__GM_EVENT_BRIDGE__ = handleEvent;
+
+    // Replay any early events fired before Phaser finished mounting
+    if (Array.isArray(window.__GM_EVENT_QUEUE__) && window.__GM_EVENT_QUEUE__.length > 0) {
+      const queued = window.__GM_EVENT_QUEUE__.splice(0);
+      for (const evt of queued) {
+        handleEvent(evt);
+      }
+    }
   }
 
-  private resolvePendingAd(success: boolean): void {
+  private clearAdTimeout(): void {
     if (this.adTimeout !== null) {
       window.clearTimeout(this.adTimeout);
       this.adTimeout = null;
     }
+  }
+
+  private resolvePendingAd(success: boolean): void {
+    this.clearAdTimeout();
     if (this.adResolver) {
       const done = this.adResolver;
       this.adResolver = null;
@@ -79,16 +109,27 @@ export class GameMonetizeAdapter implements PlatformAdapter {
   public reportHappyMoment(_type: string): void {}
 
   public async showInterstitial(): Promise<AdResult> {
-    if (typeof window === 'undefined' || typeof window.sdk?.showBanner !== 'function') {
+    if (
+      typeof window === 'undefined' ||
+      window.__GM_LOAD_ERROR__ ||
+      typeof window.sdk?.showBanner !== 'function'
+    ) {
+      return { success: false };
+    }
+
+    if (this.adResolver || this.adActive) {
       return { success: false };
     }
 
     return new Promise<AdResult>((resolve) => {
       this.adResolver = resolve;
-      // Safety fallback so a skipped/blocked/frequency-capped ad never locks the UI
+      // Only resolves early if SDK_GAME_PAUSE never arrives (e.g. blocked / no-fill / frequency cap).
+      // Once SDK_GAME_PAUSE fires, clearAdTimeout() cancels this so the full ad finishes cleanly.
       this.adTimeout = window.setTimeout(() => {
-        this.resolvePendingAd(false);
-      }, 1500);
+        if (!this.adActive) {
+          this.resolvePendingAd(false);
+        }
+      }, 2500);
 
       try {
         window.sdk!.showBanner!();
@@ -104,6 +145,8 @@ export class GameMonetizeAdapter implements PlatformAdapter {
 
   public destroy(): void {
     this.resolvePendingAd(false);
+    this.adActive = false;
+    this.handlers = null;
     if (typeof window !== 'undefined') {
       delete window.__GM_EVENT_BRIDGE__;
     }

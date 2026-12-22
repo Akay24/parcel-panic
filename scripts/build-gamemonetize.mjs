@@ -17,17 +17,26 @@ const indexPath = path.join(stageDir, 'index.html');
 let html = fs.readFileSync(indexPath, 'utf8');
 
 const gmSnippet = `<script type="text/javascript">
+      window.__GM_EVENT_QUEUE__ = [];
       window.SDK_OPTIONS = {
         gameId: "${GAME_ID}",
         onEvent: function (a) {
           if (typeof window.__GM_EVENT_BRIDGE__ === "function") {
             window.__GM_EVENT_BRIDGE__(a);
+          } else if (Array.isArray(window.__GM_EVENT_QUEUE__)) {
+            window.__GM_EVENT_QUEUE__.push(a);
           }
         }
       };
       (function (a, b, c) {
         var d = a.getElementsByTagName(b)[0];
-        a.getElementById(c) || (a = a.createElement(b), a.id = c, a.src = "https://api.gamemonetize.com/sdk.js", d.parentNode.insertBefore(a, d));
+        if (!a.getElementById(c)) {
+          var s = a.createElement(b);
+          s.id = c;
+          s.src = "https://api.gamemonetize.com/sdk.js";
+          s.onerror = function () { window.__GM_LOAD_ERROR__ = true; };
+          d.parentNode.insertBefore(s, d);
+        }
       })(document, "script", "gamemonetize-sdk");
     </script>`;
 
