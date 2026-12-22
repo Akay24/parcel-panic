@@ -2,7 +2,12 @@
   "name": "parcel-panic",
   "version": "1.0.0",
   "description": "Parcel Panic: Night Shift — Fast-paced arcade parcel-sorting HTML5 game built with Phaser 3, TypeScript, and Vite.",
-  "private": true,
+  "license": "MIT",
+  "author": "Akay24",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Akay24/parcel-panic.git"
+  },
   "type": "module",
   "scripts": {
     "dev": "vite",

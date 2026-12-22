@@ -40,3 +40,7 @@ npm test
 - [Technical Architecture](docs/TECHNICAL.md)
 - [HTML5 Publishing Package](docs/PUBLISHING.md)
 - [Asset Licenses](docs/ASSET_LICENSES.md)
+
+## License
+
+Released under the [MIT License](LICENSE).
