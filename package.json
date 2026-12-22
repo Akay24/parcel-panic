@@ -1,0 +1,24 @@
+{
+  "name": "parcel-panic",
+  "version": "1.0.0",
+  "description": "Parcel Panic: Night Shift — Fast-paced arcade parcel-sorting HTML5 game built with Phaser 3, TypeScript, and Vite.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --port 4173",
+    "typecheck": "tsc --noEmit",
+    "test": "playwright test",
+    "test:desktop": "playwright test --project=chromium-desktop",
+    "test:mobile": "playwright test --project=mobile-chrome"
+  },
+  "dependencies": {
+    "phaser": "^3.88.2"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.0"
+  }
+}
