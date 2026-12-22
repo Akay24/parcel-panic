@@ -1,0 +1,58 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { execSync } from 'node:child_process';
+
+const GAME_ID = process.env.GM_GAME_ID || 'bl36txbgd0s505ro2p4f0nvjlv7agnur';
+const rootDir = process.cwd();
+const distDir = path.join(rootDir, 'dist');
+const outDir = path.join(rootDir, 'publishing', 'gamemonetize');
+const stageDir = path.join(outDir, '.stage');
+const zipPath = path.join(outDir, 'parcel-panic-gamemonetize-v1.0.0.zip');
+
+fs.mkdirSync(outDir, { recursive: true });
+fs.rmSync(stageDir, { recursive: true, force: true });
+fs.cpSync(distDir, stageDir, { recursive: true });
+
+const indexPath = path.join(stageDir, 'index.html');
+let html = fs.readFileSync(indexPath, 'utf8');
+
+const gmSnippet = `<script type="text/javascript">
+      window.SDK_OPTIONS = {
+        gameId: "${GAME_ID}",
+        onEvent: function (a) {
+          if (typeof window.__GM_EVENT_BRIDGE__ === "function") {
+            window.__GM_EVENT_BRIDGE__(a);
+          }
+        }
+      };
+      (function (a, b, c) {
+        var d = a.getElementsByTagName(b)[0];
+        a.getElementById(c) || (a = a.createElement(b), a.id = c, a.src = "https://api.gamemonetize.com/sdk.js", d.parentNode.insertBefore(a, d));
+      })(document, "script", "gamemonetize-sdk");
+    </script>`;
+
+// Replace GamePix config + script tag with GameMonetize SDK snippet
+const replaced = html.replace(
+  /<script>\s*window\.GamePixConfig[\s\S]*?gamepix\.sdk\.js[^>]*><\/script>/,
+  gmSnippet
+);
+
+if (replaced === html) {
+  throw new Error('Could not locate GamePix script block in dist/index.html');
+}
+
+fs.writeFileSync(indexPath, replaced, 'utf8');
+
+// Remove empty placeholder dirs from staging
+for (const dir of ['images', 'audio', 'fonts']) {
+  const full = path.join(stageDir, 'assets', dir);
+  if (fs.existsSync(full) && fs.readdirSync(full).length === 0) {
+    fs.rmdirSync(full);
+  }
+}
+
+fs.rmSync(zipPath, { force: true });
+execSync(`cd "${stageDir}" && zip -r "${zipPath}" . -x "*.DS_Store"`, { stdio: 'inherit' });
+fs.rmSync(stageDir, { recursive: true, force: true });
+
+console.log(`Built GameMonetize ZIP with Game ID ${GAME_ID}: ${zipPath}`);

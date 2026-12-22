@@ -1,8 +1,13 @@
+import { GameMonetizeAdapter } from './GameMonetizeAdapter';
 import { GamePixAdapter } from './GamePixAdapter';
 import { NoOpAdapter } from './NoOpAdapter';
 import type { PlatformAdapter } from './PlatformAdapter';
 
 function createPlatformAdapter(): PlatformAdapter {
+  const gm = new GameMonetizeAdapter();
+  if (gm.isAvailable) {
+    return gm;
+  }
   const gamePix = new GamePixAdapter();
   if (gamePix.isAvailable) {
     return gamePix;
