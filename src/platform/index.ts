@@ -2,6 +2,7 @@ import { GameMonetizeAdapter } from './GameMonetizeAdapter';
 import { GamePixAdapter } from './GamePixAdapter';
 import { NoOpAdapter } from './NoOpAdapter';
 import { PlaygamaAdapter } from './PlaygamaAdapter';
+import { PokiAdapter } from './PokiAdapter';
 import { Y8Adapter } from './Y8Adapter';
 import type { PlatformAdapter } from './PlatformAdapter';
 
@@ -9,6 +10,10 @@ function createPlatformAdapter(): PlatformAdapter {
   const playgama = new PlaygamaAdapter();
   if (playgama.isAvailable) {
     return playgama;
+  }
+  const poki = new PokiAdapter();
+  if (poki.isAvailable) {
+    return poki;
   }
   const y8 = new Y8Adapter();
   if (y8.isAvailable) {

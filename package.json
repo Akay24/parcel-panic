@@ -16,6 +16,7 @@
     "build:playgama": "npm run build && node scripts/build-playgama.mjs",
     "build:crazygames": "npm run build && node scripts/build-crazygames.mjs",
     "build:y8": "npm run build && node scripts/build-y8.mjs",
+    "build:poki": "npm run build && node scripts/build-poki.mjs",
     "preview": "vite preview --port 4173",
     "typecheck": "tsc --noEmit",
     "test": "playwright test",
