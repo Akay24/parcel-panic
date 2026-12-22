@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { DifficultyPhase, GAME_CONSTANTS, PALETTE, PHASE_CONFIGS } from '../config/constants';
 import { ResponsiveLayout } from '../config/gameConfig';
-import { formatScore } from '../utils/helpers';
+import { formatScore, getTextResolution } from '../utils/helpers';
 
 export class HUD {
   private readonly container: Phaser.GameObjects.Container;
@@ -34,27 +34,34 @@ export class HUD {
     this.bgGfx = scene.add.graphics();
     this.livesGfx = scene.add.graphics();
 
-    this.scoreLabel = scene.add.text(0, 0, 'SCORE', {
-      fontFamily: GAME_CONSTANTS.FONT_FAMILY,
-      fontSize: '10px',
-      fontStyle: 'bold',
-      color: PALETTE.textMuted,
-      letterSpacing: 1.5,
-    });
+    const res = getTextResolution();
+    this.scoreLabel = scene.add
+      .text(0, 0, 'SCORE', {
+        fontFamily: GAME_CONSTANTS.FONT_FAMILY,
+        fontSize: '10px',
+        fontStyle: 'bold',
+        color: PALETTE.textMuted,
+        letterSpacing: 1.5,
+      })
+      .setResolution(res);
 
-    this.scoreValue = scene.add.text(0, 0, '0', {
-      fontFamily: GAME_CONSTANTS.FONT_FAMILY,
-      fontSize: '26px',
-      fontStyle: 'bold',
-      color: PALETTE.textPrimary,
-    });
+    this.scoreValue = scene.add
+      .text(0, 0, '0', {
+        fontFamily: GAME_CONSTANTS.FONT_FAMILY,
+        fontSize: '26px',
+        fontStyle: 'bold',
+        color: PALETTE.textPrimary,
+      })
+      .setResolution(res);
 
-    this.bestValue = scene.add.text(0, 0, 'BEST 0', {
-      fontFamily: GAME_CONSTANTS.FONT_FAMILY,
-      fontSize: '12px',
-      fontStyle: 'bold',
-      color: '#fcd34d',
-    });
+    this.bestValue = scene.add
+      .text(0, 0, 'BEST 0', {
+        fontFamily: GAME_CONSTANTS.FONT_FAMILY,
+        fontSize: '12px',
+        fontStyle: 'bold',
+        color: '#fcd34d',
+      })
+      .setResolution(res);
 
     this.comboValue = scene.add
       .text(0, 0, '×1', {
@@ -63,7 +70,8 @@ export class HUD {
         fontStyle: 'bold',
         color: '#94a3b8',
       })
-      .setOrigin(0.5);
+      .setOrigin(0.5)
+      .setResolution(res);
 
     this.phaseText = scene.add
       .text(0, 0, 'PHASE 1 · TRAINING', {
@@ -74,7 +82,8 @@ export class HUD {
         backgroundColor: '#14532d',
         padding: { x: 10, y: 4 },
       })
-      .setOrigin(0.5);
+      .setOrigin(0.5)
+      .setResolution(res);
 
     // Pause button
     const pauseBg = scene.add.graphics();

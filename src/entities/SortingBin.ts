@@ -4,6 +4,7 @@ import {
   PACKAGE_META,
   PackageColor,
 } from '../config/constants';
+import { getTextResolution } from '../utils/helpers';
 import { drawCategorySymbol } from './Package';
 
 export interface BinRect {
@@ -49,14 +50,17 @@ export class SortingBin {
     this.symbolGfx = scene.add.graphics();
 
     const meta = PACKAGE_META[color];
+    const res = getTextResolution();
     this.labelText = scene.add
       .text(0, 0, meta.label, {
         fontFamily: GAME_CONSTANTS.FONT_FAMILY,
         fontSize: '15px',
         fontStyle: 'bold',
         color: '#f8fafc',
+        letterSpacing: 0.8,
       })
-      .setOrigin(0.5);
+      .setOrigin(0.5)
+      .setResolution(res);
 
     this.keyText = scene.add
       .text(0, 0, meta.keyBind, {
@@ -65,9 +69,10 @@ export class SortingBin {
         fontStyle: 'bold',
         color: '#0b1020',
         backgroundColor: meta.cssLight,
-        padding: { x: 7, y: 2 },
+        padding: { x: 8, y: 3 },
       })
-      .setOrigin(0.5);
+      .setOrigin(0.5)
+      .setResolution(res);
 
     this.hitZone = scene.add
       .zone(0, 0, rect.w, rect.h)
@@ -202,36 +207,57 @@ export class SortingBin {
     const hh = h / 2;
     const radius = Math.min(18, Math.max(12, h * 0.14));
     const meta = PACKAGE_META[this.color];
+    const yOff = this.isPressed ? 3 : 0;
 
-    // Drop shadow
-    g.fillStyle(0x000000, 0.42);
-    g.fillRoundedRect(-hw, -hh + 6, w, h, radius);
+    // Grounded drop shadow
+    g.fillStyle(0x000000, this.isPressed ? 0.28 : 0.52);
+    g.fillRoundedRect(-hw, -hh + 8, w, h, radius);
 
-    // Outer base
-    g.fillStyle(this.isPressed ? meta.darkColor : 0x131c33, 1);
-    g.fillRoundedRect(-hw, -hh, w, h, radius);
+    // 3D arcade bottom lip
+    if (!this.isPressed) {
+      g.fillStyle(meta.darkColor, 0.85);
+      g.fillRoundedRect(-hw, -hh + 4, w, h, radius);
+    }
 
-    // Subtle colored fill wash
-    const fillAlpha = this.isPressed ? 0.52 : this.isHovered ? 0.28 : 0.18;
+    // Main outer housing
+    g.fillStyle(this.isPressed ? meta.darkColor : 0x111a30, 1);
+    g.fillRoundedRect(-hw, -hh + yOff, w, h, radius);
+
+    // Subtle colored wash
+    const fillAlpha = this.isPressed ? 0.56 : this.isHovered ? 0.3 : 0.2;
     g.fillStyle(meta.color, fillAlpha);
-    g.fillRoundedRect(-hw + 2, -hh + 2, w - 4, h - 4, radius - 1);
+    g.fillRoundedRect(-hw + 2, -hh + yOff + 2, w - 4, h - 4, radius - 1);
 
-    // Top accent bar
-    g.fillStyle(meta.color, 0.95);
-    g.fillRoundedRect(-hw + 6, -hh + 4, w - 12, Math.max(6, h * 0.065), 4);
+    // Glossy upper sheen
+    g.fillStyle(0xffffff, this.isHovered ? 0.12 : 0.06);
+    g.fillRoundedRect(-hw + 5, -hh + yOff + 4, w - 10, h * 0.34, radius * 0.75);
 
-    // Border stroke
+    // Recessed chute slot bar along top edge
+    g.fillStyle(0x060a14, 0.72);
+    g.fillRoundedRect(-hw + 12, -hh + yOff + 5, w - 24, Math.max(8, h * 0.075), 4);
+    g.fillStyle(meta.color, 0.96);
+    g.fillRoundedRect(-hw + 14, -hh + yOff + 7, w - 28, Math.max(4, h * 0.045), 3);
+
+    // Metallic corner rivets
+    const rx = hw - 12;
+    const ry = hh - 12;
+    g.fillStyle(0x94a3b8, 0.45);
+    g.fillCircle(rx, -ry + yOff, 2.2);
+    g.fillCircle(-rx, ry + yOff, 2.2);
+    g.fillCircle(rx, ry + yOff, 2.2);
+
+    // Crisp outer border
     g.lineStyle(
       this.isHovered || this.isPressed ? 3.5 : 2.5,
       this.isDisabledVisual ? 0x334155 : this.isHovered ? 0xffffff : meta.color,
-      this.isHovered ? 0.95 : 0.85
+      this.isHovered ? 0.98 : 0.88
     );
-    g.strokeRoundedRect(-hw, -hh, w, h, radius);
+    g.strokeRoundedRect(-hw, -hh + yOff, w, h, radius);
 
     // Flash overlay
     if (this.flashColor !== null && this.flashAlpha > 0) {
       g.fillStyle(this.flashColor, this.flashAlpha);
-      g.fillRoundedRect(-hw, -hh, w, h, radius);
+      g.fillRoundedRect(-hw, -hh + yOff, w, h, radius);
     }
   }
 

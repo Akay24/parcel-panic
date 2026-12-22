@@ -12,7 +12,7 @@ import { Conveyor } from '../entities/Conveyor';
 import { drawCategorySymbol } from '../entities/Package';
 import { saveManager } from '../storage/SaveManager';
 import { createArcadeButton, drawWarehouseBackdrop } from '../ui/MainMenu';
-import { formatScore } from '../utils/helpers';
+import { formatScore, getTextResolution } from '../utils/helpers';
 
 interface DemoBox {
   gfx: Phaser.GameObjects.Graphics;
@@ -96,6 +96,7 @@ export class MenuScene extends Phaser.Scene {
       })
       .setOrigin(0.5);
 
+    const res = getTextResolution();
     // Title block
     const titleY = Math.max(108, height * 0.22);
     const title = this.add
@@ -106,7 +107,8 @@ export class MenuScene extends Phaser.Scene {
         color: '#f8fafc',
         letterSpacing: isNarrow ? 3 : 6,
       })
-      .setOrigin(0.5);
+      .setOrigin(0.5)
+      .setResolution(res);
     title.setShadow(0, 5, '#020617', 12, false, true);
 
     const subtitle = this.add
@@ -117,7 +119,8 @@ export class MenuScene extends Phaser.Scene {
         color: '#f59e0b',
         letterSpacing: isNarrow ? 5 : 8,
       })
-      .setOrigin(0.5);
+      .setOrigin(0.5)
+      .setResolution(res);
 
     const tagline = this.add
       .text(width / 2, titleY + (isNarrow ? 64 : 78), 'Sort fast. Build combos. Survive the night shift.', {
@@ -125,7 +128,8 @@ export class MenuScene extends Phaser.Scene {
         fontSize: isNarrow ? '13px' : '15px',
         color: PALETTE.textSecondary,
       })
-      .setOrigin(0.5);
+      .setOrigin(0.5)
+      .setResolution(res);
 
     const btnW = Math.min(280, width - 64);
     const btnStartY = Math.max(titleY + (isNarrow ? 118 : 138), height * 0.44);

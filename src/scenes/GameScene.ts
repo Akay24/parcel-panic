@@ -369,7 +369,9 @@ export class GameScene extends Phaser.Scene {
       const targetPos = bin ? bin.getCenter() : { x: this.layout.width / 2, y: this.layout.height - 60 };
       const popupTag = scoreRes.isFastBonus ? ' FAST!' : scoreRes.isStreakBonus ? ' BONUS!' : '';
       this.spawnPopup(pkg.x, pkg.y - 28, `+${scoreRes.pointsEarned}${popupTag}`, '#86efac');
-      this.emitBurst(pkg.x, pkg.y, PACKAGE_META[pkg.color].lightColor, 12);
+      this.emitBurst(pkg.x, pkg.y, PACKAGE_META[pkg.color].lightColor, 14);
+      this.emitRoutingBeam(pkg.x, pkg.y, targetPos.x, targetPos.y, PACKAGE_META[pkg.color].lightColor);
+      this.emitShockwave(pkg.x, pkg.y, PACKAGE_META[pkg.color].lightColor);
 
       this.removePackageRef(pkg);
       pkg.animateToBin(targetPos.x, targetPos.y, () => {});
@@ -468,18 +470,58 @@ export class GameScene extends Phaser.Scene {
 
   private emitBurst(x: number, y: number, tint: number, count: number): void {
     const emitter = this.add.particles(x, y, 'spark', {
-      speed: { min: 70, max: 210 },
+      speed: { min: 70, max: 230 },
       angle: { min: 0, max: 360 },
-      scale: { start: 0.75, end: 0 },
+      scale: { start: 0.78, end: 0 },
       alpha: { start: 0.95, end: 0 },
-      lifespan: 340,
+      lifespan: 380,
       quantity: count,
       tint,
       emitting: false,
     });
     emitter.setDepth(35);
     emitter.explode(count);
-    this.time.delayedCall(400, () => emitter.destroy());
+    this.time.delayedCall(420, () => emitter.destroy());
+  }
+
+  private emitRoutingBeam(
+    fromX: number,
+    fromY: number,
+    toX: number,
+    toY: number,
+    color: number
+  ): void {
+    const g = this.add.graphics().setDepth(18);
+    g.lineStyle(5, color, 0.7);
+    g.lineBetween(fromX, fromY, toX, toY);
+    g.lineStyle(2, 0xffffff, 0.9);
+    g.lineBetween(fromX, fromY, toX, toY);
+    this.tweens.add({
+      targets: g,
+      alpha: 0,
+      duration: 240,
+      ease: 'Quad.Out',
+      onComplete: () => g.destroy(),
+    });
+  }
+
+  private emitShockwave(x: number, y: number, color: number): void {
+    const ring = this.add.graphics().setDepth(19);
+    ring.setPosition(x, y);
+    const state = { r: 16, a: 0.85 };
+    this.tweens.add({
+      targets: state,
+      r: 72,
+      a: 0,
+      duration: 280,
+      ease: 'Cubic.Out',
+      onUpdate: () => {
+        ring.clear();
+        ring.lineStyle(3.5, color, state.a);
+        ring.strokeCircle(0, 0, state.r);
+      },
+      onComplete: () => ring.destroy(),
+    });
   }
 
   private spawnPopup(x: number, y: number, text: string, color: string): void {
@@ -622,7 +664,9 @@ export class GameScene extends Phaser.Scene {
       if (pkg.processed) continue;
       pkg.progress += speedFraction * (dt / 1000);
       const pos = this.conveyor.getWorldPosition(pkg.progress);
-      pkg.setPosition(pos.x, pos.y);
+      // Subtle tactile belt-rib bounce as parcels roll forward
+      const bobY = Math.sin(pkg.progress * 32) * 1.4;
+      pkg.setPosition(pos.x, pos.y + bobY);
       pkg.tickVisual(dt);
 
       if (pkg.progress >= 1.0) {

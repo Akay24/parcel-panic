@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { GAME_CONSTANTS, MistakeReason, PALETTE } from '../config/constants';
-import { formatScore } from '../utils/helpers';
+import { formatScore, getTextResolution } from '../utils/helpers';
 import { createArcadeButton } from './MainMenu';
 
 export interface GameOverStats {
@@ -52,6 +52,7 @@ export function buildGameOverCard(
   bg.strokeRoundedRect(-cardW / 2, -cardH / 2, cardW, cardH, 22);
   root.add(bg);
 
+  const res = getTextResolution();
   const title = scene.add
     .text(0, -cardH / 2 + 44, 'SHIFT OVER', {
       fontFamily: GAME_CONSTANTS.FONT_FAMILY,
@@ -60,7 +61,8 @@ export function buildGameOverCard(
       color: '#f8fafc',
       letterSpacing: 2,
     })
-    .setOrigin(0.5);
+    .setOrigin(0.5)
+    .setResolution(res);
 
   const subtitle = scene.add
     .text(0, -cardH / 2 + 80, getReasonLabel(stats.reason), {
@@ -68,7 +70,8 @@ export function buildGameOverCard(
       fontSize: '13px',
       color: '#fda4af',
     })
-    .setOrigin(0.5);
+    .setOrigin(0.5)
+    .setResolution(res);
 
   const scoreLabel = scene.add
     .text(0, -cardH / 2 + 118, 'FINAL SCORE', {
@@ -78,7 +81,8 @@ export function buildGameOverCard(
       color: PALETTE.textMuted,
       letterSpacing: 2,
     })
-    .setOrigin(0.5);
+    .setOrigin(0.5)
+    .setResolution(res);
 
   const scoreValue = scene.add
     .text(0, -cardH / 2 + 152, formatScore(stats.score), {
@@ -87,7 +91,8 @@ export function buildGameOverCard(
       fontStyle: 'bold',
       color: stats.isNewBest ? '#fcd34d' : '#f8fafc',
     })
-    .setOrigin(0.5);
+    .setOrigin(0.5)
+    .setResolution(res);
 
   root.add([title, subtitle, scoreLabel, scoreValue]);
 

@@ -6,6 +6,7 @@ import {
   SpecialType,
 } from '../config/constants';
 import { SortablePackageRef } from '../systems/SortingSystem';
+import { getTextResolution } from '../utils/helpers';
 
 export function drawCategorySymbol(
   g: Phaser.GameObjects.Graphics,
@@ -99,9 +100,10 @@ export class PackageEntity extends Phaser.GameObjects.Container implements Sorta
                 : specialType === 'fragile'
                   ? '#be123c'
                   : '#b45309',
-          padding: { x: 6, y: 2 },
+          padding: { x: 7, y: 2 },
         })
-        .setOrigin(0.5, 1);
+        .setOrigin(0.5, 1)
+        .setResolution(getTextResolution());
       this.add(this.badgeText);
     }
 
@@ -201,31 +203,49 @@ export class PackageEntity extends Phaser.GameObjects.Container implements Sorta
     const half = s / 2;
     const radius = Math.max(7, s * 0.14);
 
-    // Contact shadow on belt
-    g.fillStyle(0x000000, 0.36);
-    g.fillRoundedRect(-half + 3, -half + 6, s, s, radius);
+    // Soft directional contact shadow on belt
+    g.fillStyle(0x000000, 0.44);
+    g.fillRoundedRect(-half + 4, -half + 8, s, s, radius);
 
-    // Outer box (depth bevel)
+    // 3D beveled lower wall
     g.fillStyle(meta.darkColor, 1);
-    g.fillRoundedRect(-half, -half, s, s, radius);
+    g.fillRoundedRect(-half, -half + 2, s, s, radius);
 
-    // Top face
-    const inset = Math.max(3, s * 0.06);
+    // Main top face
+    const inset = Math.max(3, s * 0.055);
     g.fillStyle(meta.color, 1);
-    g.fillRoundedRect(-half + inset, -half + inset, s - inset * 2, s - inset * 2 - 2, radius * 0.8);
+    g.fillRoundedRect(-half + inset, -half + inset - 1, s - inset * 2, s - inset * 2 - 2, radius * 0.8);
 
-    // Top specular highlight band
-    g.fillStyle(meta.lightColor, 0.28);
-    g.fillRoundedRect(-half + inset + 2, -half + inset + 2, s - inset * 2 - 4, s * 0.22, radius * 0.5);
+    // Top-left glossy specular sheen
+    g.fillStyle(meta.lightColor, 0.34);
+    g.fillRoundedRect(-half + inset + 2, -half + inset + 1, s - inset * 2 - 4, s * 0.24, radius * 0.5);
 
-    // Packing tape stripe across top
-    g.fillStyle(0xffffff, 0.22);
-    g.fillRect(-half + inset, -Math.max(3, s * 0.06), s - inset * 2, Math.max(6, s * 0.12));
+    // Crisp inner rim highlight
+    g.lineStyle(1.5, 0xffffff, 0.25);
+    g.strokeRoundedRect(-half + inset + 1, -half + inset, s - inset * 2 - 2, s - inset * 2 - 4, radius * 0.78);
 
-    // Inner dark label badge for strong symbol contrast
-    const badgeR = s * 0.27;
-    g.fillStyle(0x0f172a, 0.72);
-    g.fillCircle(0, 0, badgeR * 1.08);
+    // Packing tape band with glossy center
+    g.fillStyle(0xffffff, 0.2);
+    g.fillRect(-half + inset, -Math.max(4, s * 0.065), s - inset * 2, Math.max(8, s * 0.13));
+
+    // Tiny shipping barcode sticker in bottom-left corner
+    const stW = Math.max(12, s * 0.22);
+    const stH = Math.max(7, s * 0.11);
+    const stX = -half + inset + 4;
+    const stY = half - inset - stH - 5;
+    g.fillStyle(0xf8fafc, 0.82);
+    g.fillRoundedRect(stX, stY, stW, stH, 1.5);
+    g.fillStyle(0x0f172a, 0.75);
+    for (let bx = stX + 2; bx < stX + stW - 2; bx += 3) {
+      g.fillRect(bx, stY + 1.5, bx % 2 === 0 ? 1.5 : 1, stH - 3);
+    }
+
+    // Inner dark label medallion for ultra-strong symbol contrast
+    const badgeR = s * 0.265;
+    g.fillStyle(0x0b1020, 0.84);
+    g.fillCircle(0, 0, badgeR * 1.12);
+    g.lineStyle(1.5, 0xffffff, 0.22);
+    g.strokeCircle(0, 0, badgeR * 1.12);
 
     // Colorblind-accessible shape symbol
     drawCategorySymbol(g, meta.symbol, 0, 0, badgeR * 0.76, meta.lightColor, 0xffffff);

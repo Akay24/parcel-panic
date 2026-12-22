@@ -35,3 +35,11 @@ export function shuffleArray<T>(items: readonly T[]): T[] {
   }
   return arr;
 }
+
+/**
+ * Returns capped devicePixelRatio so Phaser text stays razor-sharp on Retina/HiDPI displays.
+ */
+export function getTextResolution(): number {
+  if (typeof window === 'undefined') return 1;
+  return Math.min(2, Math.max(1, window.devicePixelRatio || 1));
+}
