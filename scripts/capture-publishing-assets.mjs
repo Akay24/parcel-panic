@@ -4,7 +4,7 @@ import path from 'node:path';
 import { execSync } from 'node:child_process';
 
 const rootDir = process.cwd();
-const pubDir = path.join(rootDir, 'publishing');
+const pubDir = path.join(rootDir, 'publishing', 'shared');
 const shotsDir = path.join(pubDir, 'screenshots');
 const tmpVideoDir = path.join(pubDir, '.tmp-video');
 
