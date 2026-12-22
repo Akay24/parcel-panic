@@ -263,11 +263,11 @@ export class PackageEntity extends Phaser.GameObjects.Container implements Sorta
       targets: this,
       x: targetX,
       y: targetY,
-      scaleX: 0.35,
-      scaleY: 0.35,
-      alpha: 0.15,
+      scaleX: 0.45,
+      scaleY: 0.45,
+      alpha: 0.35,
       angle: Phaser.Math.Between(-24, 24),
-      duration: 240,
+      duration: 340,
       ease: 'Cubic.In',
       onComplete: () => {
         onComplete();
@@ -280,12 +280,12 @@ export class PackageEntity extends Phaser.GameObjects.Container implements Sorta
     this.setTarget(false);
     this.scene.tweens.add({
       targets: this,
-      y: this.y - 26,
+      y: this.y - 34,
       alpha: 0,
-      scaleX: 1.22,
-      scaleY: 1.22,
+      scaleX: 1.24,
+      scaleY: 1.24,
       angle: Phaser.Math.Between(-18, 18),
-      duration: 240,
+      duration: 340,
       ease: 'Quad.Out',
       onComplete: () => {
         onComplete();
@@ -299,12 +299,12 @@ export class PackageEntity extends Phaser.GameObjects.Container implements Sorta
     this.scene.tweens.add({
       targets: this,
       x: this.x + 56,
-      y: this.y + 115,
+      y: this.y + 125,
       alpha: 0,
       angle: 65,
-      scaleX: 0.6,
-      scaleY: 0.6,
-      duration: 300,
+      scaleX: 0.65,
+      scaleY: 0.65,
+      duration: 380,
       ease: 'Quad.In',
       onComplete: () => {
         onComplete();

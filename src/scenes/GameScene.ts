@@ -265,7 +265,7 @@ export class GameScene extends Phaser.Scene {
     const spec = immediate ? this.spawner.createImmediate(phaseCfg) : null;
     if (!spec) return;
 
-    const startPos = this.conveyor.getWorldPosition(0.02);
+    const startPos = this.conveyor.getWorldPosition(0.06);
     const pkg = new PackageEntity(
       this,
       spec.id,
@@ -276,7 +276,7 @@ export class GameScene extends Phaser.Scene {
       startPos.x,
       startPos.y
     );
-    pkg.progress = 0.02;
+    pkg.progress = 0.06;
     pkg.setDepth(20);
     this.packages.push(pkg);
     audioManager.playSpawn();
@@ -566,7 +566,7 @@ export class GameScene extends Phaser.Scene {
       GAME_CONSTANTS.MAX_ACTIVE_PACKAGES
     );
     if (spec) {
-      const startPos = this.conveyor.getWorldPosition(0.02);
+      const startPos = this.conveyor.getWorldPosition(0.06);
       const pkg = new PackageEntity(
         this,
         spec.id,
@@ -577,7 +577,7 @@ export class GameScene extends Phaser.Scene {
         startPos.x,
         startPos.y
       );
-      pkg.progress = 0.02;
+      pkg.progress = 0.06;
       pkg.setDepth(20);
       this.packages.push(pkg);
       audioManager.playSpawn();

@@ -35,10 +35,11 @@ export class SortingSystem {
    */
   public evaluateSort<T extends SortablePackageRef>(
     packages: readonly T[],
-    chosenColor: PackageColor
+    chosenColor: PackageColor,
+    minProgress = 0.08
   ): SortOutcome {
     const target = this.getTargetPackage(packages);
-    if (!target) {
+    if (!target || target.progress < minProgress) {
       return { type: 'NONE' };
     }
 
