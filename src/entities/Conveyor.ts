@@ -15,9 +15,11 @@ export class Conveyor {
   private layout: ResponsiveLayout;
   private ribOffset = 0;
   private scannerPulse = 0;
+  private readonly showSortZone: boolean;
 
-  constructor(scene: Phaser.Scene, layout: ResponsiveLayout) {
+  constructor(scene: Phaser.Scene, layout: ResponsiveLayout, showSortZone = true) {
     this.layout = layout;
+    this.showSortZone = showSortZone;
     this.container = scene.add.container(0, 0);
     this.staticGfx = scene.add.graphics();
     this.ribGfx = scene.add.graphics();
@@ -31,7 +33,7 @@ export class Conveyor {
         letterSpacing: 2,
       })
       .setOrigin(0.5, 1)
-      .setAlpha(0.8);
+      .setAlpha(showSortZone ? 0.8 : 0);
 
     this.container.add([this.staticGfx, this.ribGfx, this.scannerGfx, this.labelText]);
     this.drawStatic();
@@ -155,6 +157,7 @@ export class Conveyor {
     const { beltStartX, beltLength, beltY, beltHeight } = this.layout;
     const g = this.scannerGfx;
     g.clear();
+    if (!this.showSortZone) return;
 
     const zoneStartX = beltStartX + beltLength * GAME_CONSTANTS.SORT_ZONE_START;
     const zoneEndX = beltStartX + beltLength * GAME_CONSTANTS.SORT_ZONE_END;

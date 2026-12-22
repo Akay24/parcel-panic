@@ -38,14 +38,18 @@ export class MenuScene extends Phaser.Scene {
     drawWarehouseBackdrop(this.bgGfx, width, height);
 
     const layout = computeLayout(width, height);
-    this.conveyor = new Conveyor(this, {
-      ...layout,
-      beltY: Math.round(height * 0.72),
-      beltHeight: Math.round(Math.min(96, Math.max(66, height * 0.13))),
-      beltStartX: -40,
-      beltEndX: width + 40,
-      beltLength: width + 80,
-    });
+    this.conveyor = new Conveyor(
+      this,
+      {
+        ...layout,
+        beltY: Math.round(height * 0.72),
+        beltHeight: Math.round(Math.min(96, Math.max(66, height * 0.13))),
+        beltStartX: -40,
+        beltEndX: width + 40,
+        beltLength: width + 80,
+      },
+      false
+    );
 
     this.demoBoxes = [];
     for (let i = 0; i < 4; i++) {
