@@ -16,6 +16,8 @@ interface DebugState {
   targetTapsRemaining: number;
   muted: boolean;
   ruleShiftActive: boolean;
+  slotOrder: Array<'red' | 'blue' | 'yellow' | 'green'>;
+  binKeyMap: Record<'red' | 'blue' | 'yellow' | 'green', string>;
 }
 
 const COLOR_TO_KEY: Record<'red' | 'blue' | 'yellow' | 'green', string> = {
@@ -154,5 +156,59 @@ test.describe('Parcel Panic: Core Gameplay Loop', () => {
     });
     const menuAfterReload = await getDebug(page);
     expect(menuAfterReload.bestScore).toBeGreaterThan(0);
+  });
+
+  test('Rule Shift updates 1-4 keyboard bindings and bin key badges dynamically', async ({ page }) => {
+    await page.goto('/');
+    await startGameFromMenu(page);
+
+    const beforeShift = await getDebug(page);
+    expect(beforeShift.slotOrder).toEqual(['red', 'blue', 'yellow', 'green']);
+    expect(beforeShift.binKeyMap).toEqual({ red: '1', blue: '2', yellow: '3', green: '4' });
+
+    // Trigger Rule Shift via dev test hook
+    await page.evaluate(() => {
+      const w = window as unknown as { __PARCEL_PANIC_TEST__?: { triggerRuleShift: () => void } };
+      w.__PARCEL_PANIC_TEST__?.triggerRuleShift();
+    });
+    await page.waitForTimeout(350);
+
+    const shifted = await getDebug(page);
+    expect(shifted.ruleShiftActive).toBe(true);
+    expect(shifted.slotOrder).not.toEqual(['red', 'blue', 'yellow', 'green']);
+
+    // Verify every bin's visible key badge matches its live slot index + 1
+    shifted.slotOrder.forEach((color, idx) => {
+      expect(shifted.binKeyMap[color]).toBe(String(idx + 1));
+    });
+
+    await page.screenshot({ path: 'docs/screenshots/ruleshift-desktop.png' });
+
+    // Ensure there is an active parcel and press the SHIFTED key for its color
+    await page.waitForFunction(() => {
+      const w = window as unknown as { __PARCEL_PANIC__?: { targetColor: string | null } };
+      return w.__PARCEL_PANIC__?.targetColor !== null;
+    });
+    const active = await getDebug(page);
+    const liveKeyDigit = active.binKeyMap[active.targetColor!];
+    await page.keyboard.press(`Digit${liveKeyDigit}`);
+    await page.waitForTimeout(180);
+
+    const afterSort = await getDebug(page);
+    expect(afterSort.sortedCount).toBeGreaterThanOrEqual(1);
+    expect(afterSort.score).toBeGreaterThan(0);
+    expect(afterSort.mistakes).toBe(0);
+
+    // Wait for Rule Shift to expire and verify keys restore to standard 1-4
+    await page.waitForFunction(
+      () => {
+        const w = window as unknown as { __PARCEL_PANIC__?: { ruleShiftActive: boolean } };
+        return w.__PARCEL_PANIC__?.ruleShiftActive === false;
+      },
+      { timeout: 10_000 }
+    );
+    const restored = await getDebug(page);
+    expect(restored.slotOrder).toEqual(['red', 'blue', 'yellow', 'green']);
+    expect(restored.binKeyMap).toEqual({ red: '1', blue: '2', yellow: '3', green: '4' });
   });
 });

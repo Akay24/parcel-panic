@@ -1,8 +1,7 @@
 import Phaser from 'phaser';
-import { PackageColor } from '../config/constants';
 
 export interface InputCallbacks {
-  onSort: (color: PackageColor) => void;
+  onSortSlot: (slotIndex: number) => void;
   onPauseToggle: () => void;
   onMuteToggle: () => void;
 }
@@ -24,19 +23,19 @@ export class InputManager {
       switch (event.code) {
         case 'Digit1':
         case 'Numpad1':
-          this.callbacks.onSort('red');
+          this.callbacks.onSortSlot(0);
           break;
         case 'Digit2':
         case 'Numpad2':
-          this.callbacks.onSort('blue');
+          this.callbacks.onSortSlot(1);
           break;
         case 'Digit3':
         case 'Numpad3':
-          this.callbacks.onSort('yellow');
+          this.callbacks.onSortSlot(2);
           break;
         case 'Digit4':
         case 'Numpad4':
-          this.callbacks.onSort('green');
+          this.callbacks.onSortSlot(3);
           break;
         case 'KeyP':
         case 'Escape':

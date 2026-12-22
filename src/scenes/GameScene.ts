@@ -149,9 +149,14 @@ export class GameScene extends Phaser.Scene {
       .setAlpha(0)
       .setDepth(45);
 
-    // Keyboard input manager
+    // Keyboard input manager (keys 1-4 always map to live visual slot order)
     this.inputManager = new InputManager(this, {
-      onSort: (color) => this.handleSortInput(color),
+      onSortSlot: (slotIndex) => {
+        const mappedColor = this.slotOrder[slotIndex];
+        if (mappedColor) {
+          this.handleSortInput(mappedColor);
+        }
+      },
       onPauseToggle: () => this.togglePause(),
       onMuteToggle: () => this.handleMuteToggle(),
     });
@@ -498,6 +503,11 @@ export class GameScene extends Phaser.Scene {
 
   private publishDebugState(): void {
     const target = this.sortingSystem.getTargetPackage(this.packages);
+    const binKeyMap: Record<string, string> = {};
+    this.slotOrder.forEach((color, idx) => {
+      binKeyMap[color] = this.bins.get(color)?.getKeyLabel() ?? String(idx + 1);
+    });
+
     (window as unknown as Record<string, unknown>).__PARCEL_PANIC__ = {
       state: this.gameState,
       score: this.scoringSystem.getScore(),
@@ -514,7 +524,15 @@ export class GameScene extends Phaser.Scene {
       targetTapsRemaining: target?.tapsRemaining ?? 0,
       muted: audioManager.isMuted(),
       ruleShiftActive: this.ruleShiftRemainingMs > 0,
+      slotOrder: [...this.slotOrder],
+      binKeyMap,
     };
+
+    if (import.meta.env.DEV) {
+      (window as unknown as Record<string, unknown>).__PARCEL_PANIC_TEST__ = {
+        triggerRuleShift: () => this.triggerRuleShift(),
+      };
+    }
   }
 
   public update(_time: number, delta: number): void {

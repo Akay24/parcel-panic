@@ -96,6 +96,10 @@ export class SortingBin {
     this.applyRect(rect, false);
   }
 
+  public getKeyLabel(): string {
+    return this.keyText.text;
+  }
+
   public getCenter(): { x: number; y: number } {
     return { x: this.container.x, y: this.container.y };
   }
@@ -151,6 +155,7 @@ export class SortingBin {
     this.labelText.setFontSize(`${Math.max(12, Math.min(18, Math.round(rect.h * 0.135)))}px`);
     this.labelText.setPosition(0, rect.h * 0.21);
 
+    this.keyText.setText(String(this.slotIndex + 1));
     this.keyText.setPosition(-rect.w / 2 + 22, -rect.h / 2 + 20);
     this.keyText.setFontSize(`${Math.max(12, Math.min(15, Math.round(rect.h * 0.115)))}px`);
 
