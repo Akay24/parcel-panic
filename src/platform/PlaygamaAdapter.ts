@@ -72,32 +72,49 @@ export class PlaygamaAdapter implements PlatformAdapter {
     if (this.initialized || !this.sdk) return;
     this.initialized = true;
 
-    const audioEvent = this.sdk.EVENT_NAME?.AUDIO_STATE_CHANGED ?? 'audio_state_changed';
-    const pauseEvent = this.sdk.EVENT_NAME?.PAUSE_STATE_CHANGED ?? 'pause_state_changed';
+    const attachListeners = () => {
+      const platform = this.sdk?.platform;
+      if (!platform) return;
 
-    // Apply initial audio enabled state from platform
-    if (this.sdk.platform.isAudioEnabled === false) {
-      handlers.onPause();
+      const audioEvent = this.sdk?.EVENT_NAME?.AUDIO_STATE_CHANGED ?? 'audio_state_changed';
+      const pauseEvent = this.sdk?.EVENT_NAME?.PAUSE_STATE_CHANGED ?? 'pause_state_changed';
+
+      // Apply initial audio enabled state from platform
+      if (platform.isAudioEnabled === false) {
+        handlers.onPause();
+      }
+
+      this.audioListener = (isAudioEnabled: boolean) => {
+        if (!isAudioEnabled) {
+          handlers.onPause();
+        } else {
+          handlers.onResume();
+        }
+      };
+
+      this.pauseListener = (isPaused: boolean) => {
+        if (isPaused) {
+          handlers.onPause();
+        } else {
+          handlers.onResume();
+        }
+      };
+
+      platform.on?.(audioEvent, this.audioListener);
+      platform.on?.(pauseEvent, this.pauseListener);
+    };
+
+    if (window.__PLAYGAMA_READY__ && this.sdk.platform) {
+      attachListeners();
+    } else if (typeof this.sdk.initialize === 'function') {
+      void this.sdk
+        .initialize()
+        .then(() => {
+          window.__PLAYGAMA_READY__ = true;
+          attachListeners();
+        })
+        .catch(() => {});
     }
-
-    this.audioListener = (isAudioEnabled: boolean) => {
-      if (!isAudioEnabled) {
-        handlers.onPause();
-      } else {
-        handlers.onResume();
-      }
-    };
-
-    this.pauseListener = (isPaused: boolean) => {
-      if (isPaused) {
-        handlers.onPause();
-      } else {
-        handlers.onResume();
-      }
-    };
-
-    this.sdk.platform.on?.(audioEvent, this.audioListener);
-    this.sdk.platform.on?.(pauseEvent, this.pauseListener);
   }
 
   public reportLoading(percent: number): void {
@@ -113,7 +130,11 @@ export class PlaygamaAdapter implements PlatformAdapter {
     if (this.readySent || !this.sdk) return;
     this.readySent = true;
     try {
-      await this.sdk.platform.sendMessage('game_ready');
+      if (!window.__PLAYGAMA_READY__ && typeof this.sdk.initialize === 'function') {
+        await this.sdk.initialize();
+        window.__PLAYGAMA_READY__ = true;
+      }
+      await this.sdk.platform?.sendMessage?.('game_ready');
     } catch {
       // Safe no-op
     }
@@ -163,7 +184,7 @@ export class PlaygamaAdapter implements PlatformAdapter {
   }
 
   public destroy(): void {
-    if (this.sdk) {
+    if (this.sdk?.platform) {
       const audioEvent = this.sdk.EVENT_NAME?.AUDIO_STATE_CHANGED ?? 'audio_state_changed';
       const pauseEvent = this.sdk.EVENT_NAME?.PAUSE_STATE_CHANGED ?? 'pause_state_changed';
       if (this.audioListener) this.sdk.platform.off?.(audioEvent, this.audioListener);

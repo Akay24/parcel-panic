@@ -6,7 +6,7 @@ const rootDir = process.cwd();
 const distDir = path.join(rootDir, 'dist');
 const outDir = path.join(rootDir, 'publishing', 'playgama');
 const stageDir = path.join(outDir, 'dist');
-const zipPath = path.join(outDir, 'parcelpanic-playgama-1.0.0.zip');
+const zipPath = path.join(outDir, 'parcelpanic-playgama-1.0.1.zip');
 
 fs.mkdirSync(outDir, { recursive: true });
 fs.rmSync(stageDir, { recursive: true, force: true });
